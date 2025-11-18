@@ -1,0 +1,109 @@
+ create database MphasisLA;
+ use MphasisLA;
+ create table student(
+  sroll int, constraint pk1 primary key(sroll),
+  fname varchar(255) not null,
+  lname varchar(255),
+  dob date not null,
+  gender varchar(1) check (gender in ('M','F'))
+ );
+ show tables;
+ desc student;
+ set autocommit=0;
+ insert into student (sroll,fname,lname,dob,gender) values (101,'Shanthosh','S','2003-08-17','M');
+  insert into student (sroll,fname,lname,dob,gender) values (102,'Tharun Karthick','S','2003-09-05','M'),
+															(103,'Siranjeevi','Gnanam','2003-01-27','M');
+insert into student (sroll,fname,lname,dob,gender) values (104,'Aadhavan','Arumugam','2003-08-09','M')  ;
+insert into student (sroll,fname,lname,dob,gender) values (105,'Rohit','Reddy','2003-01-01','M')  ;
+ select * from student;
+ commit;
+ 
+ create table state(
+	stateid int primary key,
+    statename varchar(255) not null
+ );
+ 
+ create table city(
+	cityid int primary key,
+    cityname varchar(255),
+    stateid int not null,
+    foreign key (stateid) references state(stateid)
+ );
+ 
+ insert into state values(1,'TamilNadu'),(2,'Kerala'),(3,'AndhraPradesh'),(4,'Telengana'),(5,'Karnataka');
+  insert into state values(6,'WestBengal'),(7,'Maharastra'),(8,'UttarPradesh'),(9,'Rajashant'),(10,'j&k');
+ insert into city values( 301,'Chennai',1),(302,'Coimbatore',1),(303,'Hyderabad',3),(304,'Bengaluru',5),(305,'Kolkatta',6),(306,'Mumbai',7),(307,'Lucknow',8),(308,'Pune',7),(309,'Jaipur',9),(310,'Srinagar',10);
+ select*from state;
+ select*from city;
+ 
+ create table connecttable(
+	id int primary key,
+    sroll int references student(sroll),
+    cityid int, 
+    foreign key (cityid) references city(cityid)
+ );
+ 
+ insert into connecttable values(1,101,301),(2,102,302),(3,103,304),(4,104,301),(5,105,303),(6,106,309);
+ select * from connecttable;
+ 
+ create table subjecttable(
+	subid int primary key,
+    subname varchar(255)
+ );
+ insert into subjecttable values(51,'Tamil'),(52,'English'),(53,'Maths'),(54,'Physics'),(55,'Chemistry'),(56,'Biology'),(57,'Zoology'),(58,'Cs'),(59,'Social');
+ create table markstable(
+	id int unique not null,
+    sroll int references student(sroll),
+    testnum int not null,
+    subjectid int ,
+    foreign key (subjectid) references subjecttable(subid),
+    marks int check(marks between 0 and 100),
+    primary key(sroll,testnum,subjectid)
+ );
+ drop table markstable;
+ desc markstable;
+ insert into markstable (id,sroll,testnum,subjectid,marks)  values
+	(1,101,1,51,98),
+    (2,101,1,52,95),
+    (3,101,1,53,100),
+    (4,101,1,54,92),
+    (5,101,1,55,93),
+    (6,101,1,58,99),
+	(7,102,1,51,98),
+    (8,102,1,52,94),
+    (9,102,1,53,99),
+    (10,102,1,54,92),
+    (11,102,1,55,93),
+    (12,102,1,56,99),
+    (13,102,1,57,85),
+	(14,103,1,51,93),
+    (15,103,1,52,95),
+    (16,103,1,53,96),
+    (17,103,1,54,96),
+    (18,103,1,55,91),
+    (19,103,1,58,99)
+ ;
+ Select * from markstable;
+ alter table student add contactNo varchar(10) ;
+ update student set contactNo ='7449085045' where sroll=101;
+  update student set contactNo ='7449085045' where sroll=102;
+   update student set contactNo ='7449085045' where sroll=103;
+    update student set contactNo ='7449085045' where sroll=104;
+alter table student drop contactNo; 
+create user 'Shanthosh' identified by '1708';
+grant select on student to 'Shanthosh';
+select sroll,fname,cityname from student natural join connecttable natural join city;
+
+select a.sroll,a.fname,b.cityname,c.statename from student a,connecttable d,city b,state c
+ where (a.sroll=d.sroll and b.cityid=d.cityid and b.stateid=c.stateid);
+ 
+ select c.cityname ,
+	case 
+     when count(ct.sroll)=0 then 'no city allocated'
+     else count(ct.sroll)
+     end as no_of_stud
+	from city c
+    left join connecttable ct on c.cityid=ct.cityid group by c.cityid,c.cityname;
+    
+select a.sroll,a.fname,b.subname,m.marks from student a join markstable m on a.sroll=m.sroll 
+	join subjecttable b on m.subjectid=b.subid where m.testnum=1;
